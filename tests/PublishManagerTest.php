@@ -56,6 +56,47 @@ class PublishManagerTest extends TestCase
         $this->assertInstanceOf(Run::class, $lastRun);
     }
 
+    /**
+     * @dataProvider nonCompletedStatuses
+     */
+    public function testGetLastRunWithNonCompletedStatus(string $status): void
+    {
+        Cache::put("nova-publish-github-access-token", "fake-token");
+
+        Http::fake([
+            "api.github.com/repos/norday-agency/nova-publish/actions/workflows/test-workflow.yml/runs" => Http::response(
+                [
+                    "workflow_runs" => [
+                        [
+                            "conclusion" => null,
+                            "status" => $status,
+                            "created_at" => "2025-01-01T00:00:00Z",
+                            "updated_at" => "2025-01-01T00:01:00Z",
+                        ],
+                    ],
+                ]
+            ),
+        ]);
+
+        /** @var PublishManager $manager */
+        $manager = app(PublishManager::class);
+
+        $lastRun = $manager->getLastRun();
+
+        $this->assertSame($status, $lastRun->toArray()["status"]);
+    }
+
+    public static function nonCompletedStatuses(): array
+    {
+        return [
+            "queued" => ["queued"],
+            "in_progress" => ["in_progress"],
+            "pending" => ["pending"],
+            "requested" => ["requested"],
+            "waiting" => ["waiting"],
+        ];
+    }
+
     public function testStartPublish(): void
     {
         Cache::put("nova-publish-github-access-token", "fake-token");

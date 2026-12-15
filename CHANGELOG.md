@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 4.0.2
+
+- Fix `ValueError` when GitHub reports a workflow run with status `pending`, `requested` or `waiting`
+
 ## 4.0.1
 
 - Fix publish button not rendering under Nova 5 by replacing the removed `<default-button>` global component with `<Button>` from `laravel-nova-ui`

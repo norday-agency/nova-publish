@@ -46,6 +46,10 @@ jobs:
           echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
 
       - name: Install PHP dependencies
+        env:
+          # Laravel 10 and 11 are EOL and flagged by security advisories,
+          # which makes Composer refuse to install them.
+          COMPOSER_NO_SECURITY_BLOCKING: 1
         run: |
           composer config --ansi -- "http-basic.nova.laravel.com" ${{ secrets.NOVA_USERNAME }} ${{ secrets.NOVA_PASSWORD }}
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" "phpunit/phpunit:${{ matrix.phpunit }}" --no-interaction --no-update

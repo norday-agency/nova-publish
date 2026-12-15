@@ -97,6 +97,36 @@ class PublishManagerTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider completedConclusions
+     */
+    public function testRunWithConclusion(string $conclusion): void
+    {
+        $run = Run::createFromGithubResponse([
+            "conclusion" => $conclusion,
+            "status" => "completed",
+            "created_at" => "2025-01-01T00:00:00Z",
+            "updated_at" => "2025-01-01T00:01:00Z",
+        ]);
+
+        $this->assertSame($conclusion, $run->toArray()["conclusion"]);
+    }
+
+    public static function completedConclusions(): array
+    {
+        return [
+            "success" => ["success"],
+            "failure" => ["failure"],
+            "cancelled" => ["cancelled"],
+            "skipped" => ["skipped"],
+            "startup_failure" => ["startup_failure"],
+            "timed_out" => ["timed_out"],
+            "neutral" => ["neutral"],
+            "action_required" => ["action_required"],
+            "stale" => ["stale"],
+        ];
+    }
+
     public function testStartPublish(): void
     {
         Cache::put("nova-publish-github-access-token", "fake-token");

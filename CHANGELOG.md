@@ -3,6 +3,7 @@
 ## 4.0.2
 
 - Fix `ValueError` when GitHub reports a workflow run with status `pending`, `requested` or `waiting`
+- Fix `ValueError` when GitHub reports a workflow run with conclusion `timed_out`, `neutral`, `action_required` or `stale`
 
 ## 4.0.1
 
